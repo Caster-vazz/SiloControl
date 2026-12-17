@@ -1,0 +1,89 @@
+### SiloControl backend: pruebas de endpoints
+### Funciona con la extensión "REST Client" (VS Code) o el cliente HTTP de IntelliJ.
+### Orden: 1) health  2) login/registro  3) copiar el token en @token  4) probar el resto.
+
+@token = PEGAR_AQUI_EL_TOKEN
+
+### 1. Servicios arriba?
+GET http://localhost:8082/api/health
+
+### 2a. Registro: SIEMPRE crea un CLIENTE (aunque se intente mandar otro rol)
+POST http://localhost:8081/api/auth/registro
+Content-Type: application/json
+
+{ "nombre": "Ana Pérez", "email": "ana@silos.cl", "password": "Clave123" }
+
+### 2b. Login (cliente demo con 2 granjas)
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{ "email": "cliente@silos.cl", "password": "Cliente1" }
+
+### 2c. Login con clave incorrecta (401)
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{ "email": "cliente@silos.cl", "password": "mala" }
+
+### 3. Mi perfil
+GET http://localhost:8081/api/usuarios/me
+Authorization: Bearer {{token}}
+
+### 4. Granjas (un cliente ve solo las suyas)
+GET http://localhost:8082/api/granjas
+Authorization: Bearer {{token}}
+
+### 5. Crear granja
+POST http://localhost:8082/api/granjas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Granja Nueva", "region": "Biobío" }
+
+### 6. Actualizar granja (cambia el 3 por el id real)
+PUT http://localhost:8082/api/granjas/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Granja Nueva 2", "region": "Ñuble" }
+
+### 7. Silos (solo los propios)
+GET http://localhost:8082/api/silos
+Authorization: Bearer {{token}}
+
+### 8. Crear silo
+POST http://localhost:8082/api/silos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "granjaId": 1, "codigo": "S1-9", "capacidadKg": 20000, "nivelInicialKg": 8000 }
+
+### 9. Registrar un consumo (si cruza el 15 % genera una alerta)
+POST http://localhost:8082/api/silos/1/movimientos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "tipo": "CONSUMO", "kg": 2500 }
+
+### 10. Historial de un silo
+GET http://localhost:8082/api/silos/1/movimientos
+Authorization: Bearer {{token}}
+
+### 11. Alertas
+GET http://localhost:8082/api/alertas
+Authorization: Bearer {{token}}
+
+### 12. Marcar alerta como leída
+PUT http://localhost:8082/api/alertas/1/leida
+Authorization: Bearer {{token}}
+
+### 13. Eliminar silo
+DELETE http://localhost:8082/api/silos/6
+Authorization: Bearer {{token}}
+
+### 14. Un cliente pidiendo el silo de OTRO cliente (silo 4 es de cliente2) -> 404
+GET http://localhost:8082/api/silos/4
+Authorization: Bearer {{token}}
+
+### 15. Sin token -> 401
+GET http://localhost:8082/api/silos
